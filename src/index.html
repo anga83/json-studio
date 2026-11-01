@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>JSON Studio — lokaler JSON-Viewer</title>
+  <!-- INLINE_STYLES -->
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="JSON Studio Startseite"><span class="brand-mark">{ }</span><span>JSON <b>Studio</b><small>LOCAL JSON WORKSPACE</small></span></a>
+    <div class="privacy"><span class="status-dot"></span> Alles bleibt auf deinem Gerät</div>
+    <button class="icon-btn" id="themeBtn" title="Darstellung wechseln" aria-label="Darstellung wechseln">◐</button>
+  </header>
+  <main class="layout">
+    <section class="hero"><div><div class="eyebrow">DEIN JSON. DEINE KONTROLLE.</div><h1>Struktur statt <span>Zeichenchaos.</span></h1><p>Prüfe, repariere und erkunde JSON und JSONL — direkt in deinem Browser.</p></div><div class="hero-badge"><span>✦</span> Kein Upload. Kein Server.</div></section>
+    <nav class="tabs" role="tablist"><button class="tab active" data-tab="input" role="tab"><span>01</span> Eingabe</button><button class="tab" data-tab="tree" role="tab"><span>02</span> Baumansicht <span class="tab-count" id="nodeBadge">0</span></button><div class="tab-spacer"></div><span class="format-label">FORMAT</span><button class="format-switch active" id="modeJson">JSON</button><button class="format-switch" id="modeJsonl">JSONL</button></nav>
+    <section class="panel" id="inputPanel">
+      <div class="panel-head"><div><h2>Deine Daten</h2><p>Füge JSON ein oder lade eine lokale Datei.</p></div><button class="text-btn" id="sampleBtn">✦ <span>Beispiel laden</span></button></div>
+      <div class="dropzone" id="dropzone"><input type="file" id="fileInput" accept=".json,.jsonl,.ndjson,application/json,text/plain" hidden><div class="drop-icon">↥</div><div><strong>Datei hier ablegen</strong><span>oder <button class="inline-btn" id="browseBtn">Datei auswählen</button></span></div><small>JSON oder JSONL · lokal verarbeitet</small></div>
+      <div class="editor-head"><label for="source"><span class="live-dot"></span> JSON-Eingabe <small id="inputStats">0 ZEICHEN</small></label><div class="editor-actions"><button class="small-btn" id="formatBtn" title="JSON formatieren">↵ <span>Formatieren</span></button><button class="small-btn" id="minifyBtn" title="JSON minifizieren">⇥ <span>Minifizieren</span></button><button class="small-btn" id="clearBtn" title="Eingabe leeren">⌫ <span>Leeren</span></button></div></div>
+      <div class="editor-wrap"><div class="line-numbers" id="lineNumbers">1</div><textarea id="source" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="JSON-Eingabe" placeholder="Füge hier dein JSON ein …"></textarea></div>
+      <div id="diagnostics" class="diagnostics hidden" aria-live="polite"></div>
+      <div class="panel-foot"><span id="validity" class="validity neutral"><i></i> Noch nicht geprüft</span><button class="primary-btn" id="inspectBtn">JSON prüfen <span>→</span></button></div>
+    </section>
+    <section class="panel tree-panel hidden" id="treePanel">
+      <div class="panel-head tree-heading"><div><h2>Struktur erkunden</h2><p id="treeSummary">Prüfe deine Eingabe, um den Baum aufzubauen.</p></div><div class="tree-actions"><button class="small-btn" id="expandAll">＋ <span>Alle erweitern</span></button><button class="small-btn" id="collapseAll">－ <span>Alle reduzieren</span></button><button class="small-btn" id="exportBtn">↓ <span>Auswahl exportieren</span></button></div></div>
+      <div class="toolbar"><label class="searchbox"><span>⌕</span><input id="searchInput" placeholder="Schlüssel und Werte suchen …" autocomplete="off"><kbd>⌘ K</kbd></label><span class="search-meta" id="searchMeta"></span><button class="small-btn" id="copyBtn">▢ <span>Kopieren</span></button></div>
+      <div class="location-bar"><span class="location-icon">⌖</span><span class="location-title">AUSGEWÄHLTER PFAD</span><code id="location">—</code><span class="descendants" id="descendants"></span></div>
+      <div class="tree-scroll" id="treeScroll"><div id="treeContent" class="tree-content"></div></div>
+      <div class="tree-footer"><span id="treeStatus">Keine Daten geladen</span><span><i class="swatch key-swatch"></i> Schlüssel <i class="swatch string-swatch"></i> Text <i class="swatch number-swatch"></i> Zahl <i class="swatch bool-swatch"></i> Boolean</span></div>
+      <div id="searchResults" class="search-results hidden"></div>
+    </section>
+    <footer class="page-footer"><span>JSON STUDIO <span class="muted">·</span> VERSION 1.0</span><span>Privat by design <span class="heart">♥</span></span></footer>
+  </main>
+  <div id="toast" class="toast" role="status"></div>
+  <!-- INLINE_SCRIPT -->
+</body>
+</html>
