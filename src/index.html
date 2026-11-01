@@ -16,7 +16,7 @@
   </header>
   <main class="layout">
     <section class="hero"><div><div class="eyebrow">DEIN JSON. DEINE KONTROLLE.</div><h1>Struktur statt <span>Zeichenchaos.</span></h1><p>Prüfe, repariere und erkunde JSON und JSONL — direkt in deinem Browser.</p></div><div class="hero-badge"><span>✦</span> Kein Upload. Kein Server.</div></section>
-    <nav class="tabs" role="tablist"><button class="tab active" data-tab="input" role="tab"><span>01</span> Eingabe</button><button class="tab" data-tab="tree" role="tab"><span>02</span> Baumansicht <span class="tab-count" id="nodeBadge">0</span></button><div class="tab-spacer"></div><span class="format-label">FORMAT</span><button class="format-switch active" id="modeJson">JSON</button><button class="format-switch" id="modeJsonl">JSONL</button></nav>
+    <nav class="tabs" role="tablist"><button class="tab active" data-tab="input" role="tab"><span>01</span> Eingabe</button><button class="tab" data-tab="tree" role="tab"><span>02</span> Baumansicht <span class="tab-count" id="nodeBadge">0</span></button><button class="tab" data-tab="diff" role="tab"><span>03</span> Diff</button><button class="tab" data-tab="builder" role="tab"><span>04</span> Generator</button><div class="tab-spacer"></div><span class="format-label">FORMAT</span><button class="format-switch active" id="modeJson">JSON</button><button class="format-switch" id="modeJsonl">JSONL</button></nav>
     <section class="panel" id="inputPanel">
       <div class="panel-head"><div><h2>Deine Daten</h2><p>Füge JSON ein oder lade eine lokale Datei.</p></div><button class="text-btn" id="sampleBtn">✦ <span>Beispiel laden</span></button></div>
       <div class="dropzone" id="dropzone"><input type="file" id="fileInput" accept=".json,.jsonl,.ndjson,application/json,text/plain" hidden><div class="drop-icon">↥</div><div><strong>Datei hier ablegen</strong><span>oder <button class="inline-btn" id="browseBtn">Datei auswählen</button></span></div><small>JSON oder JSONL · lokal verarbeitet</small></div>
@@ -32,6 +32,24 @@
       <div class="tree-scroll" id="treeScroll"><div id="treeContent" class="tree-content"></div></div>
       <div class="tree-footer"><span id="treeStatus">Keine Daten geladen</span><span><i class="swatch key-swatch"></i> Schlüssel <i class="swatch string-swatch"></i> Text <i class="swatch number-swatch"></i> Zahl <i class="swatch bool-swatch"></i> Boolean</span></div>
       <div id="searchResults" class="search-results hidden"></div>
+    </section>
+    <section class="panel feature-panel hidden" id="diffPanel">
+      <div class="panel-head"><div><h2>JSON vergleichen</h2><p>Vergleiche Inhalte strukturell oder Zeile für Zeile — alles bleibt lokal.</p></div><button class="primary-btn" id="compareBtn">Diff berechnen <span>→</span></button></div>
+      <div class="diff-input-grid">
+        <article class="diff-editor-card"><div class="diff-card-head"><label for="diffLeft"><span class="side-dot left-dot"></span> A · BASIS</label><button class="small-btn" id="loadDiffLeft">Datei laden</button><input type="file" id="diffLeftFile" accept=".json,.jsonl,.ndjson,application/json,text/plain" hidden></div><textarea id="diffLeft" spellcheck="false" placeholder="JSON oder JSONL einfügen …"></textarea><div class="diff-card-foot" id="diffLeftMeta">Keine Eingabe</div></article>
+        <div class="swap-column"><button class="icon-btn swap-btn" id="swapDiff" title="Linke und rechte Seite vertauschen" aria-label="Linke und rechte Seite vertauschen">⇄</button></div>
+        <article class="diff-editor-card"><div class="diff-card-head"><label for="diffRight"><span class="side-dot right-dot"></span> B · VERGLEICH</label><button class="small-btn" id="loadDiffRight">Datei laden</button><input type="file" id="diffRightFile" accept=".json,.jsonl,.ndjson,application/json,text/plain" hidden></div><textarea id="diffRight" spellcheck="false" placeholder="Zweites JSON oder JSONL einfügen …"></textarea><div class="diff-card-foot" id="diffRightMeta">Keine Eingabe</div></article>
+      </div>
+      <div class="diff-toolbar"><div class="view-switch"><button class="diff-view active" data-view="structure">Struktur</button><button class="diff-view" data-view="text">Text</button></div><label class="same-toggle"><input type="checkbox" id="showUnchanged"> Unveränderte anzeigen</label><span id="diffSummary">Noch kein Vergleich</span></div>
+      <div id="diffErrors" class="diagnostics error hidden" aria-live="polite"></div><div id="diffResult" class="diff-result"><div class="diff-empty">Lade beide Seiten oder übernimm JSON aus der Eingabe und starte den Vergleich.</div></div>
+    </section>
+    <section class="panel feature-panel hidden" id="builderPanel">
+      <div class="panel-head"><div><h2>JSON zusammenstellen</h2><p>Definiere Felder und Datentypen. Fülle die erzeugten Werte anschließend aus.</p></div><button class="primary-btn" id="exportBuilder" disabled>JSON herunterladen <span>↓</span></button></div>
+      <div class="builder-grid">
+        <section class="builder-column"><div class="builder-section-head"><div><b>01</b> Struktur</div><button class="small-btn" id="resetBuilder">Neu beginnen</button></div><div id="schemaEditor" class="schema-editor"></div><div id="schemaWarnings" class="schema-warnings hidden"></div></section>
+        <section class="builder-column"><div class="builder-section-head"><div><b>02</b> Werte eintragen</div><span id="builderFieldCount">0 Felder</span></div><div id="valueEditor" class="value-editor"><div class="builder-empty">Füge links Felder hinzu, um Eingaben zu erzeugen.</div></div></section>
+      </div>
+      <div class="builder-preview-head"><div><b>03</b> JSON-Vorschau</div><span id="builderValidity" class="validity neutral"><i></i> Schema ergänzen</span></div><pre id="builderPreview" class="builder-preview">{}</pre>
     </section>
     <footer class="page-footer"><span>JSON STUDIO <span class="muted">·</span> VERSION 1.0</span><span>Privat by design <span class="heart">♥</span></span></footer>
   </main>

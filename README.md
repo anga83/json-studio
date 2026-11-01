@@ -8,6 +8,8 @@ JSON Studio ist ein browserlokaler Viewer zum Prüfen, Formatieren und Erkunden 
 - JSON oder JSONL anhand des Inhalts automatisch erkennen. Die Format-Chips bleiben manuell auswählbar.
 - JSON formatieren, minifizieren und validieren; bei bestimmten Syntaxfehlern werden optionale Reparaturen angeboten.
 - Hierarchische Baumansicht mit Suche, Trefferliste, jq-Pfad, Nachfahren-Zählern, Ein-/Ausklappen, Kopieren und Teilbaum-Export.
+- JSON-Diff mit strukturellem und zeilenweisem Vergleich; JSONL wird zeilenweise nach Position gegenübergestellt.
+- JSON-Generator mit verschachtelten Objekten und Arrays, typisierten Feldern sowie manuellen, ID- und Listen-Vorbelegungen.
 - Größere Schrift und breitere Arbeitsfläche über den Ansichtsschalter im Kopfbereich.
 - Dateien über 5 MB werden erst nach Rückfrage vollständig eingelesen. Parsing und Suche verwenden nach Möglichkeit einen Web Worker; bei blockierten Workern gibt es einen lokalen Fallback.
 
@@ -21,7 +23,7 @@ Die App versucht zuerst, den gesamten Inhalt als JSON zu lesen. Wenn das fehlsch
 src/index.html    HTML-Oberfläche
 src/styles.css    Gestaltung und responsive Ansichten
 src/app.js        Interaktionen, Formatwahl, Dateiladen und Baumansicht
-src/worker.js     Hintergrund-Parsing, Formaterkennung und Suche
+src/worker.js     Hintergrund-Parsing, Formaterkennung, Suche und Struktur-Diff
 scripts/build.js  Bündelt Quellen zu einer Offline-HTML-Datei
 dist/             Fertig gebaute, lokal ausführbare Version
 ```
@@ -47,6 +49,9 @@ Das Skript erzeugt beziehungsweise aktualisiert `dist/json-viewer.html`. Diese D
 - Wegen eines früheren Build-Bugs muss `scripts/build.js` bei `String.replace` eine Callback-Funktion für den HTML-Ersatz verwenden. Ein JavaScript-Text mit `$'` darf nicht als Replacement-String übergeben werden: JavaScripts Replace-Syntax interpretiert `$'` als den Text nach dem Match und kann so HTML in den Scriptblock einsetzen.
 - Der Worker-Start muss abgefangen sein, da Browser ihn für `file://` blockieren können. In diesem Fall arbeitet die App mit dem lokalen Fallback weiter.
 - Die JSON/JSONL-Chips sollen sichtbar bleiben. Eine spätere Anforderung ergänzt automatische Erkennung, einen Schalter für größere Schrift und breitere Ansicht und diese Projektdokumentation.
+- Die später ergänzten Reiter „Diff“ und „Generator“ bleiben von der regulären Eingabe und Baumansicht getrennt. Beim ersten Öffnen des Diff-Reiters wird vorhandene Eingabe links als Basis übernommen.
+- Der strukturelle Diff ignoriert Objekt-Schlüsselreihenfolge und vergleicht Arraypositionen; der Textmodus vergleicht Zeilen. JSONL-Seiten werden als geordnete Datensatzlisten verglichen.
+- Der Generator startet mit einer Objektwurzel und unterstützt Objekt-/Arrayverschachtelung plus String, Zahl, Boolean und Null. IDs starten standardmäßig bei 1 und zählen pro Array-Wiederholung hoch; Wertelisten sind nicht zyklisch und geben die anfängliche Anzahl wiederholter Werte vor.
 
 ## Mögliche nächste Verbesserungen
 
