@@ -1,7 +1,9 @@
 self.onmessage = ({data}) => {
   const {id, text, mode, task, query} = data;
   try {
-    if (task === 'parse') {
+    if (task === 'detect') {
+      self.postMessage({id, detected: detectFormat(text, data.hint)});
+    } else if (task === 'parse') {
       const result = mode === 'jsonl' ? parseLines(text) : parseOne(text);
       self.postMessage({id, result});
     } else if (task === 'search') {
@@ -14,6 +16,7 @@ self.onmessage = ({data}) => {
     }
   } catch (error) { self.postMessage({id, error: String(error)}); }
 };
+function detectFormat(text,hint='json'){try{JSON.parse(text);return 'json'}catch{}const lines=text.split(/\r?\n/).filter(line=>line.trim());if(lines.length>1){let valid=0;for(const line of lines){try{JSON.parse(line);valid++}catch{}}if(valid>0)return 'jsonl'}return hint==='jsonl'?'jsonl':'json'}
 function parseOne(text){return JSON.parse(text)}
 function parseLines(text){const rows=[];let errors=[];const lines=text.split(/\r?\n/);for(let i=0;i<lines.length;i++){const raw=lines[i];if(!raw.trim())continue;try{rows.push({line:i+1,value:JSON.parse(raw)})}catch(e){errors.push({line:i+1,message:e.message})}}return {rows,errors,totalLines:lines.length}}
 function scalar(value){return value===null?'null':typeof value==='object'?'':String(value)}
