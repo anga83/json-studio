@@ -56,6 +56,10 @@ npm run build
 
 Das Skript erzeugt beziehungsweise aktualisiert `dist/json-viewer.html`. Diese Datei kann direkt im Browser geöffnet und offline verwendet werden. Es gibt keinen Installations- oder Server-Schritt.
 
+### GitHub Pages veröffentlichen
+
+Der Workflow `.github/workflows/deploy-pages.yml` baut die App und veröffentlicht sie auf GitHub Pages bei jedem Push auf `main`. Er kann außerdem im GitHub-Reiter „Actions“ manuell gestartet werden. Einmalig unter **Settings → Pages** als Build- und Deployment-Quelle **GitHub Actions** auswählen. Der Build wird als `index.html` veröffentlicht; die Versionsnummer wird dadurch nicht geändert.
+
 ### Generator-Schema sichern
 
 Im Reiter „Generator“ kann die Struktur über „Schema exportieren“ als `json-studio-schema.json` gespeichert werden. „Schema importieren“ lädt dieses Grundgerüst in einer späteren Sitzung wieder. Das versionierte Format enthält Datentypen, Feldnamen, Array-Größen und Vorbelegungen, aber keine ausgefüllten Nutzdaten. Aktuell wird Formatversion 1 unterstützt.
