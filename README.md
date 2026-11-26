@@ -2,6 +2,10 @@
 
 ## Changelog
 
+### Version 1.2
+
+- Baumansicht mit dynamischen Analysen: eindeutige Werte und Häufigkeiten für Felder in Arrays, Zahlensummen und Gruppensummen nach anderen Feldern sowie Typübersichten für Objekte und Arrays.
+
 ### Version 1.1
 
 - JSON-Eingaben mit unnötig escapten Anführungszeichen (z. B. `\{"name\":\"Wert\"}`) werden nach einem fehlgeschlagenen normalen Parse automatisch geprüft, korrigiert und wie reguläres JSON verwendet.
@@ -18,6 +22,7 @@ JSON Studio ist ein browserlokaler Viewer zum Prüfen, Formatieren und Erkunden 
 - JSON oder JSONL anhand des Inhalts automatisch erkennen. Die Format-Chips bleiben manuell auswählbar.
 - JSON formatieren, minifizieren und validieren; bei bestimmten Syntaxfehlern werden optionale Reparaturen angeboten.
 - Hierarchische Baumansicht mit Suche, Trefferliste, jq-Pfad, Nachfahren-Zählern, Ein-/Ausklappen, Kopieren und Teilbaum-Export.
+- Auswahlabhängige Analysen in der Baumansicht mit eindeutigen Werten, Häufigkeiten, Summen, Gruppensummen und Datentyp-Übersichten.
 - JSON-Diff mit strukturellem und zeilenweisem Vergleich; JSONL wird zeilenweise nach Position gegenübergestellt.
 - JSON-Generator mit verschachtelten Objekten und Arrays, typisierten Feldern sowie manuellen, ID- und Listen-Vorbelegungen. Schema-Grundgerüste lassen sich als JSON exportieren und in späteren Sessions importieren.
 - Der Generator zählt numerische IDs pro wiederholtem Array-Element fortlaufend hoch. Noch nicht ausgefüllte Zahlenfelder werden als `null` ausgegeben; ungültige Eingaben werden markiert.

@@ -28,7 +28,11 @@
     <section class="panel tree-panel hidden" id="treePanel">
       <div class="panel-head tree-heading"><div><h2>Struktur erkunden</h2><p id="treeSummary">Prüfe deine Eingabe, um den Baum aufzubauen.</p></div><div class="tree-actions"><button class="small-btn" id="expandAll">＋ <span>Alle erweitern</span></button><button class="small-btn" id="collapseAll">－ <span>Alle reduzieren</span></button><button class="small-btn" id="exportBtn">↓ <span>Auswahl exportieren</span></button></div></div>
       <div class="toolbar"><label class="searchbox"><span>⌕</span><input id="searchInput" placeholder="Schlüssel und Werte suchen …" autocomplete="off"><kbd>⌘ K</kbd></label><span class="search-meta" id="searchMeta"></span><button class="small-btn" id="copyBtn">▢ <span>Kopieren</span></button></div>
-      <div class="location-bar"><span class="location-icon">⌖</span><span class="location-title">AUSGEWÄHLTER PFAD</span><code id="location">—</code><span class="descendants" id="descendants"></span></div>
+      <div class="location-bar"><span class="location-icon">⌖</span><span class="location-title">AUSGEWÄHLTER PFAD</span><code id="location">—</code><span class="descendants" id="descendants"></span><button class="small-btn analyze-btn" id="analyzeBtn" aria-expanded="false" aria-controls="analysisPanel">⌁ <span>Analysieren</span></button></div>
+      <section class="analysis-panel hidden" id="analysisPanel" aria-label="Analysen zur Auswahl">
+        <div class="analysis-head"><div><strong>Analysen</strong><span id="analysisContext">Wähle einen Knoten im Baum.</span></div><div id="analysisActions" class="analysis-actions"></div></div>
+        <div id="analysisResult" class="analysis-result" aria-live="polite"></div>
+      </section>
       <div class="tree-scroll" id="treeScroll"><div id="treeContent" class="tree-content"></div></div>
       <div class="tree-footer"><span id="treeStatus">Keine Daten geladen</span><span><i class="swatch key-swatch"></i> Schlüssel <i class="swatch string-swatch"></i> Text <i class="swatch number-swatch"></i> Zahl <i class="swatch bool-swatch"></i> Boolean</span></div>
       <div id="searchResults" class="search-results hidden"></div>
@@ -51,7 +55,7 @@
       </div>
       <div class="builder-preview-head"><div><b>03</b> JSON-Vorschau</div><span id="builderValidity" class="validity neutral"><i></i> Schema ergänzen</span></div><pre id="builderPreview" class="builder-preview">{}</pre>
     </section>
-    <footer class="page-footer"><span>JSON STUDIO <span class="muted">·</span> VERSION 1.1</span><span>Privat by design <span class="heart">♥</span></span></footer>
+    <footer class="page-footer"><span>JSON STUDIO <span class="muted">·</span> VERSION 1.2</span><span>Privat by design <span class="heart">♥</span></span></footer>
   </main>
   <div id="toast" class="toast" role="status"></div>
   <!-- INLINE_SCRIPT -->

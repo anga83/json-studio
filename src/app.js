@@ -41,7 +41,73 @@
   function renderTree(){if(treePanel.classList.contains('hidden'))return;cancelAnimationFrame(renderFrame);renderFrame=requestAnimationFrame(()=>{const all=flatten(),scroll=$('#treeScroll'),content=$('#treeContent'),rowH=document.body.classList.contains('roomy')?30:25,start=Math.max(0,Math.floor(scroll.scrollTop/rowH)-5),count=Math.ceil(scroll.clientHeight/rowH)+10;content.style.height=`${all.length*rowH}px`;const slice=all.slice(start,start+count);content.innerHTML='';for(let i=0;i<slice.length;i++){const n=slice[i],idx=start+i,row=document.createElement('div');row.className='tree-row'+(n.path===selectedPath?' selected':'');row.style.top=`${idx*rowH}px`;row.style.height=`${rowH}px`;row.style.paddingLeft=`${8+n.depth*18}px`;row.dataset.path=n.path;const toggle=document.createElement('button');toggle.textContent=n.children.length?(expanded.has(n.path)?'⌄':'›'):'';toggle.onclick=e=>{e.stopPropagation();expanded.has(n.path)?expanded.delete(n.path):expanded.add(n.path);renderTree()};row.append(toggle);const key=document.createElement('span');key.className=typeof n.value==='string'?'string':typeof n.value==='number'?'number':typeof n.value==='boolean'?'boolean':n.value===null?'null':'key';key.textContent=n.label;row.append(key);const value=document.createElement('span');value.className='punct';value.textContent=n.value&&typeof n.value==='object'?(Array.isArray(n.value)?`  [${n.value.length}]`:`  {${Object.keys(n.value).length}}`):`  : ${scalarText(n.value)}`;row.append(value);if(n.children.length){const countEl=document.createElement('span');countEl.className='count';countEl.textContent=`${descendantCount(n)} untergeordnet`;row.append(countEl)}row.onclick=()=>selectNode(n.path);content.append(row)}if(!all.length)content.innerHTML='<div style="padding:20px;color:#9aa3b1">Keine gültigen Datensätze zum Anzeigen.</div>'})}
   function descendantCount(n){return n.descendants||0}
   function scalarText(v){return typeof v==='string'?JSON.stringify(v):v===null?'null':String(v)}
-  $('#treeScroll').addEventListener('scroll',renderTree);function selectNode(path){selectedPath=path;const n=nodeByPath.get(path);$('#location').textContent=path;$('#descendants').textContent=n?`${descendantCount(n).toLocaleString('de-DE')} Nachfahren`:'';renderTree()}
+  $('#treeScroll').addEventListener('scroll',renderTree);
+  let analysisOpen=false, analysisResult=null;
+  $('#analyzeBtn').onclick=()=>{analysisOpen=!analysisOpen;$('#analyzeBtn').setAttribute('aria-expanded',String(analysisOpen));$('#analysisPanel').classList.toggle('hidden',!analysisOpen);if(analysisOpen)renderAnalysis()};
+  function selectNode(path){selectedPath=path;analysisResult=null;const n=nodeByPath.get(path);$('#location').textContent=path;$('#descendants').textContent=n?`${descendantCount(n).toLocaleString('de-DE')} Nachfahren`:'';if(analysisOpen)renderAnalysis();renderTree()}
+  function scalarType(value){return value===null?'Null':Array.isArray(value)?'Array':typeof value==='object'?'Objekt':typeof value==='string'?'Text':typeof value==='number'?'Zahl':'Boolean'}
+  function analysisOptions(node){
+    if(!node)return[];
+    if(Array.isArray(node.value)){
+      const options=[{id:'array-types',label:'Elemente nach Typ zählen'}];
+      if(node.value.some(value=>typeof value==='number'))options.push({id:'array-sum',label:'Zahlen summieren'});
+      return options;
+    }
+    if(node.value&&typeof node.value==='object')return[{id:'object-fields',label:'Felder nach Typ zählen'}];
+    const recordNode=node.parent&&nodeByPath.get(node.parent);
+    const arrayNode=recordNode?.parent&&nodeByPath.get(recordNode.parent);
+    if(!recordNode||!arrayNode||!Array.isArray(arrayNode.value)||!recordNode.value||typeof recordNode.value!=='object'||Array.isArray(recordNode.value))return[];
+    const records=arrayNode.value.filter(item=>item&&typeof item==='object'&&!Array.isArray(item));
+    const values=records.filter(item=>Object.prototype.hasOwnProperty.call(item,node.label)).map(item=>item[node.label]);
+    if(!values.length||values.some(value=>value!==null&&typeof value==='object'))return[];
+    const options=[{id:'unique',label:'Einzigartige Werte zählen'}];
+    if(typeof node.value==='number'){
+      options.push({id:'sum',label:'Summe aller Werte'});
+      const groupKeys=[...new Set(records.flatMap(Object.keys))].filter(key=>key!==node.label&&records.some(item=>Object.prototype.hasOwnProperty.call(item,key)&&!(item[key]!==null&&typeof item[key]==='object')));
+      for(const key of groupKeys)options.push({id:'group',key,label:`Summe nach „${key}“`});
+    }
+    return options;
+  }
+  function renderAnalysis(){
+    const node=nodeByPath.get(selectedPath),actions=$('#analysisActions'),result=$('#analysisResult');
+    $('#analysisContext').textContent=node?`Auswahl: ${node.path}`:'Wähle einen Knoten im Baum.';
+    actions.replaceChildren();result.replaceChildren();
+    const options=analysisOptions(node);
+    if(!options.length){result.textContent=node?'Für diese Auswahl sind keine übergreifenden Analysen verfügbar.':'Noch keine Auswahl vorhanden.';return}
+    for(const option of options){const button=document.createElement('button');button.type='button';button.className='small-btn';button.textContent=option.label;button.dataset.analysisAction=option.id;if(option.key!==undefined)button.dataset.analysisKey=option.key;button.onclick=()=>{analysisResult={id:option.id,key:option.key};renderAnalysisResult(node,analysisResult)};actions.append(button)}
+    if(analysisResult)renderAnalysisResult(node,analysisResult);
+    else result.textContent='Wähle eine Analyse für die aktuelle Auswahl.';
+  }
+  function addAnalysisTable(title,rows,headers=['Wert','Anzahl']){
+    const box=document.createElement('div'),heading=document.createElement('strong'),table=document.createElement('div');
+    box.className='analysis-output';heading.textContent=title;table.className='analysis-table';
+    const head=document.createElement('div');head.className='analysis-row analysis-labels';for(const label of headers){const cell=document.createElement('span');cell.textContent=label;head.append(cell)}table.append(head);
+    for(const values of rows){const row=document.createElement('div');row.className='analysis-row';for(const value of values){const cell=document.createElement('span');cell.textContent=String(value);row.append(cell)}table.append(row)}
+    box.append(heading,table);$('#analysisResult').replaceChildren(box);
+  }
+  function renderAnalysisResult(node,action){
+    const recordNode=node.parent&&nodeByPath.get(node.parent),arrayNode=recordNode?.parent&&nodeByPath.get(recordNode.parent);
+    if(action.id==='object-fields'){const rows=Object.entries(node.value).map(([key,value])=>[key,scalarType(value)]);addAnalysisTable(`Felder im Objekt · ${rows.length}`,rows,['Schlüssel','Datentyp']);return}
+    if(action.id==='array-types'){const counts=new Map();for(const value of node.value){const type=scalarType(value);counts.set(type,(counts.get(type)||0)+1)}addAnalysisTable(`Elemente im Array · ${node.value.length}`,[...counts].map(([type,count])=>[type,count]));return}
+    if(action.id==='array-sum'){const numbers=node.value.filter(value=>typeof value==='number');addAnalysisTable(`Summe der Zahlen · ${numbers.length} von ${node.value.length} Elementen`,[['Summe',numbers.reduce((sum,value)=>sum+value,0).toLocaleString('de-DE',{maximumFractionDigits:12})],['Mittelwert',numbers.length?(numbers.reduce((sum,value)=>sum+value,0)/numbers.length).toLocaleString('de-DE',{maximumFractionDigits:12}):'—']],['Kennzahl','Wert']);return}
+    const records=arrayNode.value.filter(item=>item&&typeof item==='object'&&!Array.isArray(item));
+    const entries=records.filter(item=>Object.prototype.hasOwnProperty.call(item,node.label));
+    if(action.id==='unique'){
+      const counts=new Map();for(const item of entries){const value=item[node.label],key=JSON.stringify(value);const entry=counts.get(key)||{label:value===null?'null':String(value),count:0};entry.count++;counts.set(key,entry)}
+      const rows=[...counts.values()].sort((a,b)=>b.count-a.count||a.label.localeCompare(b.label)).map(item=>[item.label,item.count]);
+      addAnalysisTable(`${rows.length} einzigartige Werte · ${entries.length} Vorkommen · ${records.length} Array-Elemente`,rows);return;
+    }
+    const numeric=entries.filter(item=>typeof item[node.label]==='number');
+    if(action.id==='sum'){
+      const sum=numeric.reduce((total,item)=>total+item[node.label],0);
+      addAnalysisTable(`Summe · ${numeric.length} Zahlen von ${records.length} Array-Elementen`,[['Summe',sum.toLocaleString('de-DE',{maximumFractionDigits:12})],['Mittelwert',numeric.length?(sum/numeric.length).toLocaleString('de-DE',{maximumFractionDigits:12}):'—']],['Kennzahl','Wert']);return;
+    }
+    if(action.id==='group'){
+      const groups=new Map();for(const item of numeric){const value=item[action.key];if(value!==null&&typeof value==='object')continue;const key=JSON.stringify(value),group=groups.get(key)||{label:value===undefined?'(fehlt)':value===null?'null':String(value),sum:0,count:0};group.sum+=item[node.label];group.count++;groups.set(key,group)}
+      const rows=[...groups.values()].sort((a,b)=>a.label.localeCompare(b.label)).map(group=>[group.label,group.sum.toLocaleString('de-DE',{maximumFractionDigits:12}),group.count]);
+      addAnalysisTable(`Summe nach „${action.key}“ · ${numeric.length} Zahlen`,rows,['Gruppenwert','Summe','Anzahl']);
+    }
+  }
   $('#expandAll').onclick=()=>{for(const [path,n]of nodeByPath)if(n.children.length)expanded.add(path);renderTree()};$('#collapseAll').onclick=()=>{expanded.clear();for(const r of roots)expanded.add(r.path);renderTree()};
   $('#copyBtn').onclick=async()=>{const n=nodeByPath.get(selectedPath);if(!n)return toast('Kein Knoten ausgewählt');await navigator.clipboard.writeText(JSON.stringify(n.value,null,2));toast('Teilbaum kopiert')};$('#exportBtn').onclick=()=>{const n=nodeByPath.get(selectedPath);if(!n)return;download(JSON.stringify(n.value,null,2),'json')};
   function download(text,ext){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=`json-export.${ext}`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
