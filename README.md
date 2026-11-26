@@ -1,5 +1,15 @@
 # JSON Studio
 
+## Changelog
+
+### Version 1.1
+
+- JSON-Eingaben mit unnötig escapten Anführungszeichen (z. B. `\{"name\":\"Wert\"}`) werden nach einem fehlgeschlagenen normalen Parse automatisch geprüft, korrigiert und wie reguläres JSON verwendet.
+
+### Version 1.0
+
+- Finale Version mit JSON/JSONL-Viewer, Formatierung, Suche, Diff und Generator mit Schema-Import und -Export.
+
 JSON Studio ist ein browserlokaler Viewer zum Prüfen, Formatieren und Erkunden von JSON und JSONL. Die Anwendung benötigt kein Backend und sendet weder Eingaben noch Dateien an einen Server. Die Quelldateien sind in HTML, CSS und JavaScript aufgeteilt; der Build bündelt sie zu einer einzigen HTML-Datei.
 
 ## Funktionen
