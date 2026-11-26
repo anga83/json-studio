@@ -9,7 +9,8 @@ JSON Studio ist ein browserlokaler Viewer zum Prüfen, Formatieren und Erkunden 
 - JSON formatieren, minifizieren und validieren; bei bestimmten Syntaxfehlern werden optionale Reparaturen angeboten.
 - Hierarchische Baumansicht mit Suche, Trefferliste, jq-Pfad, Nachfahren-Zählern, Ein-/Ausklappen, Kopieren und Teilbaum-Export.
 - JSON-Diff mit strukturellem und zeilenweisem Vergleich; JSONL wird zeilenweise nach Position gegenübergestellt.
-- JSON-Generator mit verschachtelten Objekten und Arrays, typisierten Feldern sowie manuellen, ID- und Listen-Vorbelegungen.
+- JSON-Generator mit verschachtelten Objekten und Arrays, typisierten Feldern sowie manuellen, ID- und Listen-Vorbelegungen. Schema-Grundgerüste lassen sich als JSON exportieren und in späteren Sessions importieren.
+- Der Generator zählt numerische IDs pro wiederholtem Array-Element fortlaufend hoch. Noch nicht ausgefüllte Zahlenfelder werden als `null` ausgegeben; ungültige Eingaben werden markiert.
 - Größere Schrift und breitere Arbeitsfläche über den Ansichtsschalter im Kopfbereich.
 - Dateien über 5 MB werden erst nach Rückfrage vollständig eingelesen. Parsing und Suche verwenden nach Möglichkeit einen Web Worker; bei blockierten Workern gibt es einen lokalen Fallback.
 
@@ -40,6 +41,10 @@ npm run build
 
 Das Skript erzeugt beziehungsweise aktualisiert `dist/json-viewer.html`. Diese Datei kann direkt im Browser geöffnet und offline verwendet werden. Es gibt keinen Installations- oder Server-Schritt.
 
+### Generator-Schema sichern
+
+Im Reiter „Generator“ kann die Struktur über „Schema exportieren“ als `json-studio-schema.json` gespeichert werden. „Schema importieren“ lädt dieses Grundgerüst in einer späteren Sitzung wieder. Das versionierte Format enthält Datentypen, Feldnamen, Array-Größen und Vorbelegungen, aber keine ausgefüllten Nutzdaten. Aktuell wird Formatversion 1 unterstützt.
+
 ## Unterhaltungskontext
 
 - Ziel: eine moderne, vollständig lokale JSON-/JSONL-Web-App mit Eingabe, Datei-Upload, Fehlerdiagnose, optionalen Syntaxreparaturen und interaktiver Baumansicht.
@@ -52,7 +57,8 @@ Das Skript erzeugt beziehungsweise aktualisiert `dist/json-viewer.html`. Diese D
 - Die später ergänzten Reiter „Diff“ und „Generator“ bleiben von der regulären Eingabe und Baumansicht getrennt. Beim ersten Öffnen des Diff-Reiters wird vorhandene Eingabe links als Basis übernommen.
 - Der strukturelle Diff ignoriert Objekt-Schlüsselreihenfolge und vergleicht Arraypositionen; der Textmodus vergleicht Zeilen. JSONL-Seiten werden als geordnete Datensatzlisten verglichen.
 - Der Generator startet mit einer Objektwurzel und unterstützt Objekt-/Arrayverschachtelung plus String, Zahl, Boolean und Null. IDs starten standardmäßig bei 1 und zählen pro Array-Wiederholung hoch; Wertelisten sind nicht zyklisch und geben die anfängliche Anzahl wiederholter Werte vor.
+- Generator-Schemas werden als `json-studio-schema` Version 1 gespeichert. Nicht ausgefüllte Zahlenfelder werden als `null` ausgegeben; ungültige, nichtleere Zahlenwerte werden markiert. Importierte Schemas sind auf 100 Ebenen und 10.000 Knoten begrenzt.
 
 ## Mögliche nächste Verbesserungen
 
-Feature-Ideen für die nächste Auswahl: persistente lokale Verlaufsliste, JSON-Pfad kopieren mit explizitem `.profil.rollen[0]`-Format, sowie JSON-Diff zweier Eingaben mit hervorgehobenen Änderungen.
+Mögliche nächste Ausbaustufen sind eine persistente lokale Verlaufsliste und ein direkter JSON-Pfad-Kopierer im `.profil.rollen[0]`-Format.

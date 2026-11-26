@@ -46,7 +46,7 @@
     <section class="panel feature-panel hidden" id="builderPanel">
       <div class="panel-head"><div><h2>JSON zusammenstellen</h2><p>Definiere Felder und Datentypen. Fülle die erzeugten Werte anschließend aus.</p></div><button class="primary-btn" id="exportBuilder" disabled>JSON herunterladen <span>↓</span></button></div>
       <div class="builder-grid">
-        <section class="builder-column"><div class="builder-section-head"><div><b>01</b> Struktur</div><button class="small-btn" id="resetBuilder">Neu beginnen</button></div><div id="schemaEditor" class="schema-editor"></div><div id="schemaWarnings" class="schema-warnings hidden"></div></section>
+        <section class="builder-column"><div class="builder-section-head"><div><b>01</b> Struktur</div><div class="schema-tools"><button class="small-btn" id="importSchemaBtn">Schema importieren</button><input type="file" id="importSchemaFile" accept=".json,application/json" hidden><button class="small-btn" id="exportSchemaBtn">Schema exportieren</button><button class="small-btn" id="resetBuilder">Neu beginnen</button></div></div><div id="schemaEditor" class="schema-editor"></div><div id="schemaWarnings" class="schema-warnings hidden"></div></section>
         <section class="builder-column"><div class="builder-section-head"><div><b>02</b> Werte eintragen</div><span id="builderFieldCount">0 Felder</span></div><div id="valueEditor" class="value-editor"><div class="builder-empty">Füge links Felder hinzu, um Eingaben zu erzeugen.</div></div></section>
       </div>
       <div class="builder-preview-head"><div><b>03</b> JSON-Vorschau</div><span id="builderValidity" class="validity neutral"><i></i> Schema ergänzen</span></div><pre id="builderPreview" class="builder-preview">{}</pre>
