@@ -2,6 +2,10 @@
 
 ## Changelog
 
+### Version 1.3
+
+- Automatische Korrektur fehlender eckiger Klammern und Erkennung mehrzeiliger JSON-Arrays ohne äußere Klammern.
+
 ### Version 1.2
 
 - Baumansicht mit dynamischen Analysen: eindeutige Werte und Häufigkeiten für Felder in Arrays, Zahlensummen und Gruppensummen nach anderen Feldern sowie Typübersichten für Objekte und Arrays.
