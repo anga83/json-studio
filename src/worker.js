@@ -20,7 +20,7 @@ self.onmessage = ({data}) => {
   } catch (error) { self.postMessage({id, error: String(error)}); }
 };
 function parseFormatCandidate(text){let originalError;try{return{value:JSON.parse(text),text,corrected:false}}catch(error){originalError=error}const correctedText=text.replace(/\\"/g,'"');if(correctedText!==text){try{return{value:JSON.parse(correctedText),text:correctedText,corrected:true}}catch{}}throw originalError}
-function detectFormat(text,hint='json'){try{parseFormatCandidate(text);return 'json'}catch{}const lines=text.split(/\r?\n/).filter(line=>line.trim());if(lines.length>1){let valid=0;for(const line of lines){try{parseFormatCandidate(line);valid++}catch{}}if(valid>0)return 'jsonl'}return hint==='jsonl'?'jsonl':'json'}
+function detectFormat(text,hint='json'){try{parseFormatCandidate(text);return 'json'}catch{}try{parseFormatCandidate(`[${text}]`);return 'json'}catch{}const lines=text.split(/\r?\n/).filter(line=>line.trim());if(lines.length>1){let valid=0;for(const line of lines){try{parseFormatCandidate(line);valid++}catch{}}if(valid>0)return 'jsonl'}return hint==='jsonl'?'jsonl':'json'}
 function parseOne(text){return parseFormatCandidate(text)}
 function parseLines(text){const rows=[];let errors=[];const lines=text.split(/\r?\n/);for(let i=0;i<lines.length;i++){const raw=lines[i];if(!raw.trim())continue;try{rows.push({line:i+1,value:JSON.parse(raw)})}catch(e){errors.push({line:i+1,message:e.message})}}return {rows,errors,totalLines:lines.length}}
 function scalar(value){return value===null?'null':typeof value==='object'?'':String(value)}
