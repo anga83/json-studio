@@ -15,7 +15,7 @@
     <button class="icon-btn" id="themeBtn" title="Darstellung wechseln" aria-label="Darstellung wechseln">◐</button>
   </header>
   <main class="layout">
-    <nav class="tabs" role="tablist"><button class="tab active" data-tab="input" role="tab"><span>01</span> Eingabe</button><button class="tab" data-tab="tree" role="tab"><span>02</span> Baumansicht <span class="tab-count" id="nodeBadge">0</span></button><button class="tab" data-tab="diff" role="tab"><span>03</span> Diff</button><button class="tab" data-tab="builder" role="tab"><span>04</span> Generator</button><div class="tab-spacer"></div><span class="format-label">FORMAT</span><button class="format-switch active" id="modeJson">JSON</button><button class="format-switch" id="modeJsonl">JSONL</button></nav>
+    <nav class="tabs" role="tablist"><button class="tab active" data-tab="input" role="tab"><span>01</span> Eingabe</button><button class="tab" data-tab="tree" role="tab"><span>02</span> Baumansicht <span class="tab-count" id="nodeBadge">0</span></button><button class="tab hidden" data-tab="flatten" role="tab"><span>03</span> Werte</button><button class="tab" data-tab="diff" role="tab"><span>04</span> Diff</button><button class="tab" data-tab="builder" role="tab"><span>05</span> Generator</button><div class="tab-spacer"></div><span class="format-label">FORMAT</span><button class="format-switch active" id="modeJson">JSON</button><button class="format-switch" id="modeJsonl">JSONL</button></nav>
     <section class="panel" id="inputPanel">
       <div class="panel-head"><div><h2>Deine Daten</h2><p>Füge JSON ein oder lade eine lokale Datei.</p></div><button class="text-btn" id="sampleBtn">✦ <span>Beispiel laden</span></button></div>
       <div class="dropzone" id="dropzone"><input type="file" id="fileInput" accept=".json,.jsonl,.ndjson,application/json,text/plain" hidden><div class="drop-icon">↥</div><div><strong>Datei hier ablegen</strong><span>oder <button class="inline-btn" id="browseBtn">Datei auswählen</button></span></div><small>JSON oder JSONL · lokal verarbeitet</small></div>
@@ -27,7 +27,7 @@
     <section class="panel tree-panel hidden" id="treePanel">
       <div class="panel-head tree-heading"><div><h2>Struktur erkunden</h2><p id="treeSummary">Prüfe deine Eingabe, um den Baum aufzubauen.</p></div><div class="tree-actions"><button class="small-btn" id="expandAll">＋ <span>Alle erweitern</span></button><button class="small-btn" id="collapseAll">－ <span>Alle reduzieren</span></button><div class="export-control"><button class="small-btn export-main" id="exportBtn">↓ <span>Auswahl exportieren</span></button><button class="small-btn export-toggle" id="exportMenuBtn" aria-label="Weitere Optionen für die Auswahl" aria-haspopup="true" aria-expanded="false">⌄</button><div class="export-menu hidden" id="exportMenu"><button type="button" id="exportToInput">In Eingabe übernehmen</button></div></div></div></div>
       <div class="toolbar"><label class="searchbox"><span>⌕</span><input id="searchInput" placeholder="Schlüssel und Werte suchen …" autocomplete="off"><kbd>⌘ K</kbd></label><span class="search-meta" id="searchMeta"></span><button class="small-btn" id="copyBtn">▢ <span>Kopieren</span></button></div>
-      <div class="location-bar"><span class="location-icon">⌖</span><span class="location-title">AUSGEWÄHLTER PFAD</span><code id="location">—</code><span class="descendants" id="descendants"></span><button class="small-btn analyze-btn" id="analyzeBtn" aria-expanded="false" aria-controls="analysisPanel">⌁ <span>Analysieren</span></button></div>
+      <div class="location-bar"><span class="location-icon">⌖</span><span class="location-title">AUSGEWÄHLTER PFAD</span><code id="location">—</code><span class="descendants" id="descendants"></span><button class="small-btn analyze-btn" id="analyzeBtn" aria-expanded="false" aria-controls="analysisPanel">⌁ <span>Analysieren</span></button><button class="small-btn hidden" id="flattenBtn">☷ <span>Werte anzeigen</span></button></div>
       <section class="analysis-panel hidden" id="analysisPanel" aria-label="Analysen zur Auswahl">
         <div class="analysis-head"><div><strong>Analysen</strong><span id="analysisContext">Wähle einen Knoten im Baum.</span></div><div id="analysisActions" class="analysis-actions"></div></div>
         <div id="analysisResult" class="analysis-result" aria-live="polite"></div>
@@ -35,6 +35,10 @@
       <div class="tree-scroll" id="treeScroll"><div id="treeContent" class="tree-content"></div></div>
       <div class="tree-footer"><span id="treeStatus">Keine Daten geladen</span><span><i class="swatch key-swatch"></i> Schlüssel <i class="swatch string-swatch"></i> Text <i class="swatch number-swatch"></i> Zahl <i class="swatch bool-swatch"></i> Boolean</span></div>
       <div id="searchResults" class="search-results hidden"></div>
+    </section>
+    <section class="panel feature-panel flatten-panel hidden" id="flattenPanel">
+      <div class="panel-head"><div><h2>Werte</h2><p id="flattenSummary"></p></div><div class="flatten-actions"><button class="small-btn" id="copyFlatten">Kopieren</button><button class="primary-btn" id="downloadFlatten">TXT herunterladen <span>↓</span></button></div></div>
+      <pre class="flatten-list" id="flattenList" tabindex="0"></pre>
     </section>
     <section class="panel feature-panel hidden" id="diffPanel">
       <div class="panel-head"><div><h2>JSON vergleichen</h2><p>Vergleiche Inhalte strukturell oder Zeile für Zeile — alles bleibt lokal.</p></div><button class="primary-btn" id="compareBtn">Diff berechnen <span>→</span></button></div>

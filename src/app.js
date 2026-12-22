@@ -1,6 +1,6 @@
 (() => {
   const $ = (s) => document.querySelector(s);
-  const source = $('#source'), inputPanel = $('#inputPanel'), treePanel = $('#treePanel'), diffPanel = $('#diffPanel'), builderPanel = $('#builderPanel');
+  const source = $('#source'), inputPanel = $('#inputPanel'), treePanel = $('#treePanel'), flattenPanel = $('#flattenPanel'), diffPanel = $('#diffPanel'), builderPanel = $('#builderPanel');
   let worker = null, requestId = 0, pending = new Map(), mode = 'json', manualMode = false, detectTimer, detectSequence = 0, roots = [], nodeByPath = new Map(), expanded = new Set(), selectedPath = '', searchMatches = [], renderFrame = 0, toastTimer;
   try { const workerUrl = URL.createObjectURL(new Blob([WORKER_SOURCE], {type:'text/javascript'})); worker = new Worker(workerUrl); } catch (error) { console.info('Web Worker nicht verfügbar; lokaler Fallback wird verwendet.', error); }
   if (worker) {
@@ -18,7 +18,7 @@
   async function updateMode(text,hint='json',sequence=++detectSequence){if(!text.trim()){setMode('json');return}try{const result=await ask({task:'detect',text,hint});if(sequence===detectSequence&&!manualMode)setMode(result.detected)}catch{if(sequence===detectSequence&&!manualMode)setMode(hint)}}
   $('#modeJson').onclick=()=>{manualMode=true;setMode('json')};$('#modeJsonl').onclick=()=>{manualMode=true;setMode('jsonl')};
   let diffPrefilled=false;document.querySelectorAll('.tab').forEach(btn=>btn.onclick=()=>activateTab(btn.dataset.tab));
-  function activateTab(tab){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));inputPanel.classList.toggle('hidden',tab!=='input');treePanel.classList.toggle('hidden',tab!=='tree');diffPanel.classList.toggle('hidden',tab!=='diff');builderPanel.classList.toggle('hidden',tab!=='builder');document.querySelector('.format-label').classList.toggle('hidden',tab!=='input');$('#modeJson').classList.toggle('hidden',tab!=='input');$('#modeJsonl').classList.toggle('hidden',tab!=='input');if(tab==='tree')renderTree();if(tab==='diff'&&!diffPrefilled){diffPrefilled=true;if(source.value.trim())$('#diffLeft').value=source.value;updateDiffMeta('left');updateDiffMeta('right')}if(tab==='builder')renderBuilder()}
+  function activateTab(tab){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));inputPanel.classList.toggle('hidden',tab!=='input');treePanel.classList.toggle('hidden',tab!=='tree');flattenPanel.classList.toggle('hidden',tab!=='flatten');diffPanel.classList.toggle('hidden',tab!=='diff');builderPanel.classList.toggle('hidden',tab!=='builder');document.querySelector('.format-label').classList.toggle('hidden',tab!=='input');$('#modeJson').classList.toggle('hidden',tab!=='input');$('#modeJsonl').classList.toggle('hidden',tab!=='input');if(tab==='tree')renderTree();if(tab==='diff'&&!diffPrefilled){diffPrefilled=true;if(source.value.trim())$('#diffLeft').value=source.value;updateDiffMeta('left');updateDiffMeta('right')}if(tab==='builder')renderBuilder()}
   $('#themeBtn').onclick=()=>document.body.classList.toggle('dark');
   let uiSize=1;
   function setUiSize(size){uiSize=Math.max(0,Math.min(2,size));document.body.classList.toggle('ui-small',uiSize===0);document.body.classList.toggle('ui-large',uiSize===2);$('#sizeDown').disabled=uiSize===0;$('#sizeUp').disabled=uiSize===2;renderTree()}
@@ -54,7 +54,12 @@
   $('#treeScroll').addEventListener('scroll',renderTree);
   let analysisOpen=false, analysisResult=null;
   $('#analyzeBtn').onclick=()=>{analysisOpen=!analysisOpen;$('#analyzeBtn').setAttribute('aria-expanded',String(analysisOpen));$('#analysisPanel').classList.toggle('hidden',!analysisOpen);if(analysisOpen)renderAnalysis()};
-  function selectNode(path){selectedPath=path;analysisResult=null;const n=nodeByPath.get(path);$('#location').textContent=path;$('#descendants').textContent=n?`${descendantCount(n).toLocaleString('de-DE')} Nachfahren`:'';if(analysisOpen)renderAnalysis();renderTree()}
+  function flattenContext(node){if(!node||node.value===null||typeof node.value==='object')return null;const item=nodeByPath.get(node.parent),array=item&&nodeByPath.get(item.parent);if(!item||!array||!Array.isArray(array.value)||array.value.length<2||Array.isArray(item.value)||!item.value||typeof item.value!=='object')return null;return{node,item,array,key:node.label}}
+  function updateFlattenAvailability(node){$('#flattenBtn').classList.toggle('hidden',!flattenContext(node))}
+  function selectNode(path){selectedPath=path;analysisResult=null;const n=nodeByPath.get(path);$('#location').textContent=path;$('#descendants').textContent=n?`${descendantCount(n).toLocaleString('de-DE')} Nachfahren`:'';updateFlattenAvailability(n);if(analysisOpen)renderAnalysis();renderTree()}
+  $('#flattenBtn').onclick=()=>{const context=flattenContext(nodeByPath.get(selectedPath));if(!context)return;const {array,node,key}=context,suffix=node.path.slice(array.path.length).replace(/^\[\d+\]/,'[0]'),arrayValues=array.value;const lines=arrayValues.map(item=>item&&typeof item==='object'&&!Array.isArray(item)&&Object.prototype.hasOwnProperty.call(item,key)?JSON.stringify(item[key]):'');$('#flattenList').textContent=lines.join('\n');$('#flattenSummary').textContent=`${array.path}${suffix} · ${lines.length.toLocaleString('de-DE')} Zeilen`;document.querySelector('[data-tab="flatten"]').classList.remove('hidden');document.querySelector('[data-tab="flatten"]').click()};
+  $('#copyFlatten').onclick=async()=>{try{await navigator.clipboard.writeText($('#flattenList').textContent);toast('Werte kopiert')}catch{toast('Kopieren ist in diesem Browser nicht verfügbar')}};
+  $('#downloadFlatten').onclick=()=>download($('#flattenList').textContent,'txt');
   function scalarType(value){return value===null?'Null':Array.isArray(value)?'Array':typeof value==='object'?'Objekt':typeof value==='string'?'Text':typeof value==='number'?'Zahl':'Boolean'}
   function analysisOptions(node){
     if(!node)return[];
@@ -128,7 +133,7 @@
   document.addEventListener('click',e=>{if(!e.target.closest('.export-control'))closeExportMenu()});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')closeExportMenu()});
   $('#exportToInput').onclick=async()=>{const json=selectedJson();closeExportMenu();if(json===null)return toast('Kein Knoten ausgewählt');source.value=json;syncInput();manualMode=true;setMode('json');$('#diagnostics').classList.add('hidden');await inspect(false);toast('Auswahl in die Eingabe übernommen')};
-  function download(text,ext){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=`json-export.${ext}`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+  function download(text,ext){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:ext==='txt'?'text/plain;charset=utf-8':'application/json'}));a.download=`json-export.${ext}`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
   const diffLeft=$('#diffLeft'),diffRight=$('#diffRight');let diffRows=[],diffView='structure';
   function updateDiffMeta(side){const input=side==='left'?diffLeft:diffRight,meta=$(`#diff${side==='left'?'Left':'Right'}Meta`),text=input.value.trim();meta.textContent=text?`${text.length.toLocaleString('de-DE')} Zeichen · ${text.split(/\r?\n/).filter(x=>x.trim()).length} Zeilen`:'Keine Eingabe'}
   [diffLeft,diffRight].forEach((input,index)=>input.addEventListener('input',()=>{updateDiffMeta(index?'right':'left');$('#diffResult').innerHTML='<div class="diff-empty">Eingabe geändert — Diff erneut berechnen.</div>';$('#diffSummary').textContent='Nicht aktuell'}));
