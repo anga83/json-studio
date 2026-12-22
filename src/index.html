@@ -9,13 +9,12 @@
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="#" aria-label="JSON Studio Startseite"><span class="brand-mark">{ }</span><span>JSON <b>Studio</b><small>LOCAL JSON WORKSPACE</small></span></a>
-    <div class="privacy"><span class="status-dot"></span> Alles bleibt auf deinem Gerät</div>
-    <button class="icon-btn" id="zoomBtn" title="Größere Ansicht aktivieren" aria-label="Größere Ansicht aktivieren" aria-pressed="false">⤢</button>
+    <a class="brand" href="#" aria-label="JSON Studio Startseite"><span class="brand-mark">{ }</span><span>JSON <b>Studio</b></span></a>
+    <div class="topbar-spacer"></div>
+    <div class="size-controls" role="group" aria-label="Oberflächengröße"><button class="icon-btn" id="sizeDown" title="Oberfläche verkleinern" aria-label="Oberfläche verkleinern">A−</button><button class="icon-btn" id="sizeUp" title="Oberfläche vergrößern" aria-label="Oberfläche vergrößern">A+</button></div>
     <button class="icon-btn" id="themeBtn" title="Darstellung wechseln" aria-label="Darstellung wechseln">◐</button>
   </header>
   <main class="layout">
-    <section class="hero"><div><div class="eyebrow">DEIN JSON. DEINE KONTROLLE.</div><h1>Struktur statt <span>Zeichenchaos.</span></h1><p>Prüfe, repariere und erkunde JSON und JSONL — direkt in deinem Browser.</p></div><div class="hero-badge"><span>✦</span> Kein Upload. Kein Server.</div></section>
     <nav class="tabs" role="tablist"><button class="tab active" data-tab="input" role="tab"><span>01</span> Eingabe</button><button class="tab" data-tab="tree" role="tab"><span>02</span> Baumansicht <span class="tab-count" id="nodeBadge">0</span></button><button class="tab" data-tab="diff" role="tab"><span>03</span> Diff</button><button class="tab" data-tab="builder" role="tab"><span>04</span> Generator</button><div class="tab-spacer"></div><span class="format-label">FORMAT</span><button class="format-switch active" id="modeJson">JSON</button><button class="format-switch" id="modeJsonl">JSONL</button></nav>
     <section class="panel" id="inputPanel">
       <div class="panel-head"><div><h2>Deine Daten</h2><p>Füge JSON ein oder lade eine lokale Datei.</p></div><button class="text-btn" id="sampleBtn">✦ <span>Beispiel laden</span></button></div>
@@ -55,7 +54,7 @@
       </div>
       <div class="builder-preview-head"><div><b>03</b> JSON-Vorschau</div><span id="builderValidity" class="validity neutral"><i></i> Schema ergänzen</span></div><pre id="builderPreview" class="builder-preview">{}</pre>
     </section>
-    <footer class="page-footer"><span>JSON STUDIO <span class="muted">·</span> VERSION 1.3</span><span>Privat by design <span class="heart">♥</span></span></footer>
+    <footer class="page-footer"><span>JSON STUDIO <span class="muted">·</span> VERSION 1.3</span></footer>
   </main>
   <div id="toast" class="toast" role="status"></div>
   <!-- INLINE_SCRIPT -->
