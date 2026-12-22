@@ -38,7 +38,7 @@
     </section>
     <section class="panel feature-panel flatten-panel hidden" id="flattenPanel">
       <div class="panel-head"><div><h2>Werte</h2><p id="flattenSummary"></p></div><div class="flatten-actions"><button class="small-btn" id="copyFlatten">Kopieren</button><button class="primary-btn" id="downloadFlatten">TXT herunterladen <span>↓</span></button></div></div>
-      <pre class="flatten-list" id="flattenList" tabindex="0"></pre>
+      <div class="flatten-output" id="flattenList" aria-label="Werte nach Array-Index"></div>
     </section>
     <section class="panel feature-panel hidden" id="diffPanel">
       <div class="panel-head"><div><h2>JSON vergleichen</h2><p>Vergleiche Inhalte strukturell oder Zeile für Zeile — alles bleibt lokal.</p></div><button class="primary-btn" id="compareBtn">Diff berechnen <span>→</span></button></div>
@@ -58,7 +58,7 @@
       </div>
       <div class="builder-preview-head"><div><b>03</b> JSON-Vorschau</div><span id="builderValidity" class="validity neutral"><i></i> Schema ergänzen</span></div><pre id="builderPreview" class="builder-preview">{}</pre>
     </section>
-    <footer class="page-footer"><span>JSON STUDIO <span class="muted">·</span> VERSION 1.4</span></footer>
+    <footer class="page-footer"><span>JSON STUDIO <span class="muted">·</span> VERSION 1.5</span></footer>
   </main>
   <div id="toast" class="toast" role="status"></div>
   <!-- INLINE_SCRIPT -->

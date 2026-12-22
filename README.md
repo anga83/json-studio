@@ -2,6 +2,10 @@
 
 ## Changelog
 
+### Version 1.5
+
+- Zeilenindizes in der Werteansicht führen direkt zum passenden Eintrag in der Baumansicht zurück.
+
 ### Version 1.4
 
 - Arbeitsbereiche nutzen jetzt die verfügbare Bildschirmhöhe vollständig.
