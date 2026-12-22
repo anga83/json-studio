@@ -119,7 +119,15 @@
     }
   }
   $('#expandAll').onclick=()=>{for(const [path,n]of nodeByPath)if(n.children.length)expanded.add(path);renderTree()};$('#collapseAll').onclick=()=>{expanded.clear();for(const r of roots)expanded.add(r.path);renderTree()};
-  $('#copyBtn').onclick=async()=>{const n=nodeByPath.get(selectedPath);if(!n)return toast('Kein Knoten ausgewählt');await navigator.clipboard.writeText(JSON.stringify(n.value,null,2));toast('Teilbaum kopiert')};$('#exportBtn').onclick=()=>{const n=nodeByPath.get(selectedPath);if(!n)return;download(JSON.stringify(n.value,null,2),'json')};
+  $('#copyBtn').onclick=async()=>{const n=nodeByPath.get(selectedPath);if(!n)return toast('Kein Knoten ausgewählt');await navigator.clipboard.writeText(JSON.stringify(n.value,null,2));toast('Teilbaum kopiert')};
+  function selectedJson(){const node=nodeByPath.get(selectedPath);return node?JSON.stringify(node.value,null,2):null}
+  $('#exportBtn').onclick=()=>{const json=selectedJson();if(json!==null)download(json,'json')};
+  const exportMenu=$('#exportMenu'),exportMenuBtn=$('#exportMenuBtn');
+  function closeExportMenu(){exportMenu.classList.add('hidden');exportMenuBtn.setAttribute('aria-expanded','false')}
+  exportMenuBtn.onclick=()=>{const open=exportMenu.classList.toggle('hidden')===false;exportMenuBtn.setAttribute('aria-expanded',String(open))};
+  document.addEventListener('click',e=>{if(!e.target.closest('.export-control'))closeExportMenu()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeExportMenu()});
+  $('#exportToInput').onclick=async()=>{const json=selectedJson();closeExportMenu();if(json===null)return toast('Kein Knoten ausgewählt');source.value=json;syncInput();manualMode=true;setMode('json');$('#diagnostics').classList.add('hidden');await inspect(false);toast('Auswahl in die Eingabe übernommen')};
   function download(text,ext){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=`json-export.${ext}`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
   const diffLeft=$('#diffLeft'),diffRight=$('#diffRight');let diffRows=[],diffView='structure';
   function updateDiffMeta(side){const input=side==='left'?diffLeft:diffRight,meta=$(`#diff${side==='left'?'Left':'Right'}Meta`),text=input.value.trim();meta.textContent=text?`${text.length.toLocaleString('de-DE')} Zeichen · ${text.split(/\r?\n/).filter(x=>x.trim()).length} Zeilen`:'Keine Eingabe'}
