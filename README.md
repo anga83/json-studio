@@ -2,6 +2,11 @@
 
 ## Changelog
 
+### Version 1.4
+
+- Arbeitsbereiche nutzen jetzt die verfügbare Bildschirmhöhe vollständig.
+- Oberfläche für kompaktere Nutzung überarbeitet.
+
 ### Version 1.3
 
 - Automatische Korrektur fehlender eckiger Klammern und Erkennung mehrzeiliger JSON-Arrays ohne äußere Klammern.
