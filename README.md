@@ -4,7 +4,9 @@
 
 ### Version 1.5
 
-- Zeilenindizes in der Werteansicht führen direkt zum passenden Eintrag in der Baumansicht zurück.
+- Auswahl aus der Baumansicht kann direkt als neue Eingabe übernommen werden; die Baumansicht wird mit dem Teilbaum neu aufgebaut.
+- Neue Werteansicht für skalare Felder in Arrays mit mindestens zwei Elementen. Werte lassen sich zeilenweise anzeigen, kopieren und als TXT herunterladen.
+- Klickbare Zeilenindizes ab 0 führen aus der Werteansicht zum passenden Eintrag in der Baumansicht zurück.
 
 ### Version 1.4
 
